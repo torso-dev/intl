@@ -391,6 +391,30 @@ fn serialisation_round_trips() {
 }
 
 #[test]
+fn mf1_argument_names_are_normalised() {
+    // `é` as `e` and a combining accent, found by either spelling.
+    let src = "{re\u{301}sume\u{301}} {r\u{e9}sum\u{e9}, plural, one {# page} other {# pages}} \
+               {re\u{301}sume\u{301}, plural, one {left} other {left}}";
+    for name in ["re\u{301}sume\u{301}", "r\u{e9}sum\u{e9}"] {
+        mf1_eq(src, &[(name, n(2.0))], "2 2 pages left");
+    }
+    // Both spellings of the argument share one selector.
+    let m = mf1::convert(src).unwrap();
+    assert_eq!(m.to_source().matches(".local").count(), 1);
+    // A name that starts with a combining mark, found by fuzzing.
+    mf1_eq("{\u{343}x}", &[("\u{313}x", s("y"))], "y");
+}
+
+#[test]
+fn names_that_normalise_to_punctuation_are_refused() {
+    // U+037E normalises to `;`, and U+1FEF to a backtick.
+    for c in ['\u{37e}', '\u{1fef}'] {
+        assert!(Message::parse(&format!("{{$a{c}}}")).is_err());
+        assert!(mf1::convert(&format!("{{a{c}}}")).is_err());
+    }
+}
+
+#[test]
 fn mf1_that_has_no_readable_mf2_is_refused() {
     assert!(mf1::convert("a\0b").is_err());
     // 2 × 2 variants, each with a copy of 20 KB of text.

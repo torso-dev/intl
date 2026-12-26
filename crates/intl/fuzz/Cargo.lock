@@ -795,7 +795,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "torso-format"
-version = "0.1.0"
+version = "0.2.1"
 dependencies = [
  "fixed_decimal",
  "icu_calendar",
@@ -823,7 +823,7 @@ dependencies = [
 
 [[package]]
 name = "torso-intl"
-version = "0.1.0"
+version = "0.2.1"
 dependencies = [
  "serde_json",
  "torso-format",

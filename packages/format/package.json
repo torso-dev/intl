@@ -1,6 +1,6 @@
 {
   "name": "@torso/format",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Intl formatting that gives the same result in every browser, Node.js and React Native",
   "keywords": [
     "cldr",

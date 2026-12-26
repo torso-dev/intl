@@ -1,6 +1,6 @@
 {
   "name": "@torso/format-darwin-arm64",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The @torso/format engine for Node.js on macOS (Apple silicon)",
   "homepage": "https://github.com/torso-dev/intl#readme",
   "bugs": {

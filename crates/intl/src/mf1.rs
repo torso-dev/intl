@@ -74,9 +74,11 @@ fn is_name(s: &str) -> bool {
     }) && chars.all(parse::is_name_char)
 }
 
+/// The argument's MF2 name, normalised as the MF2 parser does.
 fn arg_name(name: &str) -> Result<String> {
-    if is_name(name) {
-        Ok(name.to_owned())
+    let normalised = parse::nfc(name);
+    if is_name(&normalised) {
+        Ok(normalised.into_owned())
     } else {
         Err(err(format!(
             "`{{{name}}}` can't be an MF2 variable name; rename the argument (`{{count}}`) first"
@@ -250,6 +252,7 @@ impl Converter {
 
     /// The hoisted selector for a plural or select, made once per distinct argument and kind.
     fn selector(&mut self, arg: &str, kind: SelKind) -> Result<usize> {
+        let arg = arg_name(arg)?;
         if let Some(i) = self
             .selectors
             .iter()
@@ -257,7 +260,6 @@ impl Converter {
         {
             return Ok(i);
         }
-        let arg = arg_name(arg)?;
         let suffix = match kind {
             SelKind::Plural { ordinal: true, .. } => "ordinal",
             SelKind::Plural { .. } => "plural",
@@ -465,16 +467,16 @@ fn collect_names(elements: &[Element], out: &mut Vec<String>) {
             Element::Argument(n)
             | Element::Number { name: n, .. }
             | Element::Date { name: n, .. } => {
-                out.push(n.clone());
+                out.push(parse::nfc(n).into_owned());
             }
             Element::Plural { name, options, .. } => {
-                out.push(name.clone());
+                out.push(parse::nfc(name).into_owned());
                 for (_, c) in options {
                     collect_names(c, out);
                 }
             }
             Element::Select { name, options } => {
-                out.push(name.clone());
+                out.push(parse::nfc(name).into_owned());
                 for (_, c) in options {
                     collect_names(c, out);
                 }

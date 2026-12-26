@@ -118,6 +118,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @torso/format build:node
+      - run: pnpm --filter @torso/intl-data build
 
       # These fail if the library doesn't load, rather than falling back to WebAssembly.
       - run: pnpm --filter @torso/format exec vitest run --project node

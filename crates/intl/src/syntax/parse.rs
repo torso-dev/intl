@@ -496,6 +496,11 @@ impl Parser<'_> {
             self.bump();
         }
         let name = nfc(&self.src[start..self.pos]).into_owned();
+        // A few characters normalise to one that can't be in a name (U+037E to `;`).
+        if !name.chars().all(is_name_char) {
+            self.pos = start;
+            return self.error("a name");
+        }
         // One trailing mark, unless it's really the start of `s` (`$x\u{200F} :f` is still
         // fine: `s` allows marks before its whitespace, so consuming it here is equivalent).
         if self.peek().is_some_and(is_bidi) && !self.peek_at(1).is_some_and(is_name_char) {

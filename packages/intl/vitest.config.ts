@@ -18,9 +18,6 @@ const project = (name: "wasm" | "node"): TestProjectInlineConfiguration => ({
         find: /^@torso\/format$/,
         replacement: format(name === "wasm" ? "index.web.ts" : "index.node.ts"),
       },
-      ...(name === "node"
-        ? [{ find: /^(.*\/format\/src\/)index\.web\.ts$/, replacement: "$1index.node.ts" }]
-        : []),
     ],
   },
   test: {

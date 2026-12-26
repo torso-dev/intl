@@ -19,9 +19,11 @@ const wasm: TestProjectInlineConfiguration = {
 
 const native: TestProjectInlineConfiguration = {
   resolve: {
+    // Exactly as the tests write them. Vite can also look up full paths here, and matching those
+    // would make the native entry's own import of the web one import itself.
     alias: [
-      { find: /^(.*\/src\/)index\.web\.ts$/, replacement: "$1index.node.ts" },
-      { find: /^(.*\/src\/)intl\.web\.ts$/, replacement: "$1intl.node.ts" },
+      { find: /^\.\.\/src\/index\.web\.ts$/, replacement: "../src/index.node.ts" },
+      { find: /^\.\.\/src\/intl\.web\.ts$/, replacement: "../src/intl.node.ts" },
     ],
   },
   test: {

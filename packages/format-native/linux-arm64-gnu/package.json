@@ -1,6 +1,6 @@
 {
   "name": "@torso/format-linux-arm64-gnu",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "The @torso/format engine for Node.js on Linux (arm64, glibc)",
   "homepage": "https://github.com/torso-dev/intl#readme",
   "bugs": {

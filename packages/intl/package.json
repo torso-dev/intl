@@ -1,6 +1,6 @@
 {
   "name": "@torso/intl",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Translations for React, React Native and Node.js, with Unicode MessageFormat 2",
   "keywords": [
     "cldr",

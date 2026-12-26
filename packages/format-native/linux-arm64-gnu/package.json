@@ -1,0 +1,32 @@
+{
+  "name": "@torso/format-linux-arm64-gnu",
+  "version": "0.2.0",
+  "description": "The @torso/format engine for Node.js on Linux (arm64, glibc)",
+  "homepage": "https://github.com/torso-dev/intl#readme",
+  "bugs": {
+    "url": "https://github.com/torso-dev/intl/issues"
+  },
+  "license": "MIT AND Unicode-3.0",
+  "author": "Rhimic Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/torso-dev/intl.git",
+    "directory": "packages/format-native/linux-arm64-gnu"
+  },
+  "files": [
+    "libtorso_format_ffi.so",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

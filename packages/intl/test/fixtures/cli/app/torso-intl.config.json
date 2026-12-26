@@ -1,0 +1,10 @@
+{
+  "sourceLocale": "en",
+  "locales": ["en", "fr", "pl", "ar"],
+  "catalogues": "locales/{locale}/{ns}.json",
+  "include": ["src/**/*.{ts,tsx}"],
+  "exclude": ["**/*.spec.*"],
+  "out": "src/locales.gen",
+  "defaultNamespace": "common",
+  "pseudo": false
+}

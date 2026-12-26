@@ -1,0 +1,1 @@
+Total {$n :currency currency=EUR} on {$d :date length=long} {|2026-01-02| :datetime} {$p :percent}

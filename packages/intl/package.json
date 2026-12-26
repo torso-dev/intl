@@ -1,0 +1,109 @@
+{
+  "name": "@torso/intl",
+  "version": "0.2.0",
+  "description": "Translations for React, React Native and Node.js, with Unicode MessageFormat 2",
+  "keywords": [
+    "cldr",
+    "i18n",
+    "icu",
+    "internationalization",
+    "intl",
+    "localization",
+    "messageformat",
+    "mf2",
+    "po",
+    "react",
+    "react-intl",
+    "react-native",
+    "rtl",
+    "translation",
+    "typescript",
+    "xliff"
+  ],
+  "homepage": "https://github.com/torso-dev/intl/tree/main/packages/intl#readme",
+  "bugs": {
+    "url": "https://github.com/torso-dev/intl/issues"
+  },
+  "license": "MIT",
+  "author": "Rhimic Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/torso-dev/intl.git",
+    "directory": "packages/intl"
+  },
+  "bin": {
+    "torso-intl": "./dist/cli/main.js"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/engine.js",
+    "./src/engine.ts"
+  ],
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": {
+      "react-native": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "react-native": "./src/react.tsx",
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p . && tsc -p tsconfig.cli.json && tsc -p test",
+    "test": "node ../format/scripts/ensure-wasm.ts vitest run",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --deny-warnings"
+  },
+  "dependencies": {
+    "oxc-parser": "0.157.0"
+  },
+  "devDependencies": {
+    "@torso/format": "workspace:*",
+    "@torso/intl-data": "workspace:*",
+    "@torso/oxfmt-config": "^0.1.0",
+    "@torso/oxlint-config": "^0.1.0",
+    "@torso/tsconfig": "^0.1.0",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "tsdown": "0.23.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  },
+  "peerDependencies": {
+    "@torso/format": "workspace:*",
+    "@torso/intl-data": "workspace:*",
+    "react": ">=19",
+    "react-native": ">=0.80"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

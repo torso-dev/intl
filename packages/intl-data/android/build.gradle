@@ -1,0 +1,53 @@
+// A React Native Turbo Module library, autolinked into the app. The app's root build script puts
+// the Android, Kotlin and React Native Gradle plugins on the classpath.
+apply plugin: 'com.android.library'
+apply plugin: 'org.jetbrains.kotlin.android'
+// Runs codegen over `codegenConfig` in ../package.json (src/NativeTorsoIntlData.ts), making
+// `NativeTorsoIntlDataSpec`, which TorsoIntlDataModule extends.
+apply plugin: 'com.facebook.react'
+
+def rootExt(String name, fallback) {
+  rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+react {
+  // Match codegenConfig in package.json: autolinking builds the app's JNI against this name.
+  libraryName = "TorsoIntlDataSpec"
+  codegenJavaPackageName = "dev.torso.intldata"
+}
+
+android {
+  namespace "dev.torso.intldata"
+  compileSdk rootExt("compileSdkVersion", 37)
+  defaultConfig {
+    minSdkVersion rootExt("minSdkVersion", 29)
+    targetSdkVersion rootExt("targetSdkVersion", 37)
+  }
+  // The pack, as the asset `torso-intl-data/torso-format.postcard` (`pnpm build` copies it into
+  // ../assets). Stored uncompressed, the engines map it straight from the APK; the app's own
+  // packaging decides, so TorsoIntlDataModule copies it out once if the app compressed it.
+  sourceSets {
+    main {
+      assets.srcDirs += ["../assets"]
+    }
+  }
+  androidResources {
+    noCompress 'postcard'
+  }
+  lint {
+    abortOnError false
+  }
+}
+
+// No compileOptions or Kotlin JVM target here: the React Native Gradle Plugin sets Java 17 on every
+// Android project in the build.
+
+repositories {
+  google()
+  mavenCentral()
+}
+
+dependencies {
+  // The version is the app's React Native, set by the React Native Gradle Plugin.
+  implementation 'com.facebook.react:react-android'
+}

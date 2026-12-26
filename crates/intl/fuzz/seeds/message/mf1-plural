@@ -1,0 +1,1 @@
+You have {n, plural, offset:1 =0 {no friends} one {{name} and # other} other {{name} and # others}}.

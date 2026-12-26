@@ -1,0 +1,28 @@
+[package]
+name = "torso-intl"
+version = "0.2.0"
+description = "Translated UI strings with Unicode MessageFormat 2"
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+publish.workspace = true
+
+[dependencies]
+torso-format = { path = "../torso-format", default-features = false }
+serde_json.workspace = true
+unicode-normalization = { version = "0.1.26", optional = true }
+
+[features]
+default = ["embedded-data", "nfc", "tooling"]
+# Unicode NFC for names and keys, as the spec requires. Without it (the web build, to save
+# ~60 KB of tables) names and keys are compared as written; catalogues compiled by the CLI are
+# already normalised, so only non-NFC argument names or `:string` values passed at run time differ.
+nfc = ["dep:unicode-normalization"]
+# Build-time work: MF1 conversion, pseudo-localisation, compiling and writing catalogues. The CLI
+# runs it on the native engine; the web runtime only reads compiled (MF2) catalogues.
+tooling = []
+# Compile Format's data pack in (native). The web build loads the one @torso/intl-data ships.
+embedded-data = ["torso-format/embedded-data"]
+
+[lints]
+workspace = true

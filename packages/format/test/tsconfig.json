@@ -1,0 +1,10 @@
+{
+  "extends": "@torso/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM"],
+    "types": ["node"],
+    // The tests import the generated bindings, which don't mark overrides.
+    "noImplicitOverride": false
+  },
+  "include": ["."]
+}

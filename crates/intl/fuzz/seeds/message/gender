@@ -1,0 +1,5 @@
+.input {$g :string}
+.input {$n :integer}
+.match $g $n
+female one {{She has one}}
+* * {{They have {$n}}}

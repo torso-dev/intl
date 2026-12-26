@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "locale": "fr",
+  "ns": "common",
+  "messages": {
+    "hello": {
+      "message": "Bonjour {$name} !",
+      "state": "translated",
+      "sourceHash": "8fd9cbfe69dfe38d"
+    },
+    "files": {
+      "message": "{count, plural, one {# fichier} other {# fichiers}}",
+      "syntax": "mf1",
+      "state": "translated",
+      "sourceHash": "e60f4a2107671f01"
+    }
+  }
+}

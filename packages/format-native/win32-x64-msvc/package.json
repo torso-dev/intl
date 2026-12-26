@@ -1,0 +1,29 @@
+{
+  "name": "@torso/format-win32-x64-msvc",
+  "version": "0.2.0",
+  "description": "The @torso/format engine for Node.js on Windows (x64)",
+  "homepage": "https://github.com/torso-dev/intl#readme",
+  "bugs": {
+    "url": "https://github.com/torso-dev/intl/issues"
+  },
+  "license": "MIT AND Unicode-3.0",
+  "author": "Rhimic Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/torso-dev/intl.git",
+    "directory": "packages/format-native/win32-x64-msvc"
+  },
+  "files": [
+    "torso_format_ffi.dll",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

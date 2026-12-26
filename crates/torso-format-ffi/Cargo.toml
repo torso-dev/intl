@@ -1,0 +1,38 @@
+[package]
+name = "torso-format-ffi"
+version = "0.2.0"
+description = "Bindings for torso-format and torso-intl: React Native, Node.js and WebAssembly"
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+publish.workspace = true
+
+[lib]
+# cdylib: wasm, Node, and the library @ubjs/react-native's JSI player opens (a .so per Android ABI, a
+# dynamic framework on iOS), which the Format TurboModule's JSI fast path links too; lib: tests.
+crate-type = ["lib", "cdylib"]
+
+[features]
+default = ["intl", "intl-tooling"]
+# Compile the data pack in: the native Node engine (`packages/format/scripts/native-target.ts`).
+# React Native builds leave it out and map the pack `@torso/intl-data` ships (`setPackFile`),
+# and the web build fetches it (`loadPack`).
+embedded-data = ["torso-format/embedded-data", "torso-intl?/embedded-data"]
+# Torso Intl (MessageFormat 2, catalogues, bundles) in the same binary, so it shares this
+# engine's ICU4X and data pack. The web build keeps it (see ubrn.config.yaml's `features`).
+intl = ["dep:torso-intl"]
+# Intl's build-time half (MF1 conversion, compiling, pseudo-localisation) and Unicode NFC
+# tables: native builds (where the CLI runs) have them; the web build leaves them out.
+intl-tooling = ["intl", "torso-intl/tooling", "torso-intl/nfc"]
+
+[dependencies]
+torso-format = { path = "../torso-format", default-features = false }
+torso-intl = { path = "../intl", default-features = false, optional = true }
+uniffi = "=0.31.2"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+uniffi-runtime-wasm = "=0.31.0-8"
+uniffi_core = { version = "=0.31.2", features = ["wasm-unstable-single-threaded"] }
+
+[lints]
+workspace = true

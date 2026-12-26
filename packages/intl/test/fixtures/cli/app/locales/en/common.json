@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "locale": "en",
+  "ns": "common",
+  "messages": {
+    "hello": { "message": "Hello {$name}!", "description": "Greeting on the home page" },
+    "files": {
+      "message": "{count, plural, one {# file} other {# files}}",
+      "syntax": "mf1"
+    },
+    "legacy": "No longer used"
+  }
+}

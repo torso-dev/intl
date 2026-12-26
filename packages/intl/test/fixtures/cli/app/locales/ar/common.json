@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "locale": "ar",
+  "ns": "common",
+  "messages": {
+    "hello": {
+      "message": "مرحبا {$name}!",
+      "state": "needs-review",
+      "sourceHash": "8fd9cbfe69dfe38d"
+    }
+  }
+}

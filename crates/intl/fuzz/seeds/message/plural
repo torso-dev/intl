@@ -1,0 +1,5 @@
+.input {$count :integer}
+.match $count
+0 {{Empty}}
+one {{{$count} item}}
+* {{{$count} items}}

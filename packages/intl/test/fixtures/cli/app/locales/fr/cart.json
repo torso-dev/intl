@@ -1,0 +1,22 @@
+{
+  "v": 1,
+  "locale": "fr",
+  "ns": "cart",
+  "messages": {
+    "cart.items": {
+      "message": ".input {$count :integer}\n.match $count\none {{{$count} article}}\nmany {{{$count} d’articles}}\n* {{{$count} articles}}",
+      "state": "translated",
+      "sourceHash": "c1a6bb8167d20b91"
+    },
+    "cart.total": {
+      "message": "Total : {$amount :number} {$currency}",
+      "state": "translated",
+      "sourceHash": "e7dacdb5643b90f7"
+    },
+    "cart.checkout": {
+      "message": "Commander",
+      "state": "translated",
+      "sourceHash": "1111111111111111"
+    }
+  }
+}

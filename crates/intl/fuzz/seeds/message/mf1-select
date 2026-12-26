@@ -1,0 +1,1 @@
+{g, select, a {{n, selectordinal, one {#st} other {#th}}} other {it''s '{'x'}' <b>{n, number, ::currency/EUR .00}</b>}} {d, date, ::yMMMd}

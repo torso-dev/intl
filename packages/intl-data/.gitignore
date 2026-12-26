@@ -1,0 +1,6 @@
+# Copied from crates/torso-format/data by scripts/copy-pack.ts (`pnpm build`): one copy in git.
+assets/
+# Gradle output when an app builds this module.
+android/build/
+android/.gradle/
+android/.cxx/

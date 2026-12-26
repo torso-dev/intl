@@ -1,0 +1,49 @@
+[package]
+name = "torso-format"
+version = "0.2.0"
+description = "Locale formatting with the API of JavaScript's Intl, on ICU4X and pinned CLDR data"
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+publish.workspace = true
+
+[dependencies]
+icu_calendar = { version = "2.4.0", default-features = false, features = ["serde"] }
+icu_datetime = { version = "2.4.0", default-features = false, features = ["serde", "unstable"] }
+icu_decimal = { version = "2.4.0", default-features = false, features = ["serde"] }
+icu_experimental = { version = "0.7.0", default-features = false, features = ["serde"] }
+icu_list = { version = "2.4.0", default-features = false, features = ["serde"] }
+icu_locale = { version = "2.4.0", default-features = false, features = ["serde"] }
+icu_plurals = { version = "2.4.0", default-features = false, features = ["serde", "unstable"] }
+icu_time = { version = "2.4.0", default-features = false, features = ["serde"] }
+icu_provider = { version = "2.4.0", features = ["sync", "serde"] }
+icu_provider_blob = { version = "2.4.0", features = ["alloc"] }
+icu_provider_adapters = "2.4.0"
+jiff = { version = "1.0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
+jiff-tzdb = "=1.0.0"
+writeable = "0.6"
+fixed_decimal = { version = "0.7.3", features = ["ryu"] }
+# Intl.Collator, Intl.Segmenter.
+icu_collator = { version = "2.4.0", default-features = false, features = ["serde"] }
+icu_segmenter = { version = "2.4.0", default-features = false, features = ["serde"] }
+# Custom data markers (`provider`): Intl.DisplayNames extras and the pack manifest.
+serde = { version = "1.0.228", default-features = false, features = ["derive", "alloc"] }
+zerovec = { version = "0.11.9", features = ["serde", "yoke"] }
+yoke = { version = "0.8.2", features = ["derive"] }
+zerofrom = { version = "0.1.8", features = ["derive"] }
+databake = { version = "0.2.1", features = ["derive"], optional = true }
+
+# Maps the shared data pack file in place (`set_pack_file`): native builds without `embedded-data`.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+memmap2 = "0.9.12"
+
+[lints]
+workspace = true
+
+[features]
+default = ["embedded-data"]
+# Compiles the data pack into the binary. On native targets the OS maps it in place and pages in
+# only what's touched; on wasm it would bloat the module, so the web build loads it separately.
+embedded-data = []
+# Serialization of the custom data markers, for torso-format-datagen.
+datagen = ["dep:databake", "zerovec/databake", "icu_provider/export"]

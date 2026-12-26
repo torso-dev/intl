@@ -1,0 +1,95 @@
+{
+  "name": "@torso/intl-data",
+  "version": "0.2.0",
+  "description": "Unicode CLDR locale data for @torso/format and @torso/intl",
+  "keywords": [
+    "cldr",
+    "i18n",
+    "icu4x",
+    "intl",
+    "locale",
+    "unicode"
+  ],
+  "homepage": "https://github.com/torso-dev/intl/tree/main/packages/intl-data#readme",
+  "bugs": {
+    "url": "https://github.com/torso-dev/intl/issues"
+  },
+  "license": "MIT AND Unicode-3.0",
+  "author": "Rhimic Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/torso-dev/intl.git",
+    "directory": "packages/intl-data"
+  },
+  "files": [
+    "dist",
+    "src",
+    "assets",
+    "ios",
+    "android/build.gradle",
+    "android/src",
+    "TorsoIntlData.podspec",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "react-native": "./src/index.native.ts",
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./src/index.native.ts",
+        "default": "./src/index.native.ts"
+      },
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./torso-format.postcard": "./assets/torso-intl-data/torso-format.postcard",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/copy-pack.ts && tsdown",
+    "typecheck": "tsc -p .",
+    "test": "node scripts/copy-pack.ts && vitest run",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --deny-warnings"
+  },
+  "devDependencies": {
+    "@torso/oxfmt-config": "^0.1.0",
+    "@torso/oxlint-config": "^0.1.0",
+    "@torso/tsconfig": "^0.1.0",
+    "@types/node": "26.6.5",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "react-native": "0.88.1",
+    "tsdown": "0.23.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.79"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  },
+  "codegenConfig": {
+    "name": "TorsoIntlDataSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "dev.torso.intldata"
+    },
+    "ios": {
+      "modulesProvider": {
+        "TorsoIntlData": "RCTTorsoIntlData"
+      }
+    }
+  }
+}

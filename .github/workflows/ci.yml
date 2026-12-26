@@ -1,0 +1,329 @@
+name: CI
+
+# Runs in the public repository only: GitHub ignores workflows outside a repository's top level.
+on:
+  pull_request:
+  workflow_dispatch:
+  # Called by publish.yml, for pushes to main.
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  rust:
+    name: Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  # The WebAssembly build, the generated bindings, and everything in JavaScript.
+  web:
+    name: Web and Node.js
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+
+      # Must match the wasm-bindgen version in Cargo.lock.
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: wasm-bindgen@0.2.130
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Regenerate the bindings
+        run: pnpm --filter @torso/format ubrn:all
+
+      - name: The committed bindings are current
+        run: git diff --exit-code
+
+      - run: pnpm --filter @torso/format build:node
+      - run: pnpm -r build
+      - run: pnpm check
+      - run: pnpm -r test
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web
+          path: |
+            packages/format/dist
+            packages/intl/dist
+            packages/intl-data/dist
+            packages/intl-data/assets
+          if-no-files-found: error
+          retention-days: 7
+
+  # The Node.js library for each platform, tested on that platform.
+  node:
+    name: Node.js library (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 22.04, so that the libraries work with glibc 2.35 and later.
+          - { platform: linux-x64-gnu, os: ubuntu-22.04 }
+          - { platform: linux-arm64-gnu, os: ubuntu-22.04-arm }
+          - { platform: darwin-arm64, os: macos-latest }
+          - { platform: darwin-x64, os: macos-15-intel }
+          - { platform: win32-x64-msvc, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @torso/format build:node
+
+      # These fail if the library doesn't load, rather than falling back to WebAssembly.
+      - run: pnpm --filter @torso/format exec vitest run --project node
+      - run: pnpm --filter @torso/intl exec vitest run --project node
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: node-${{ matrix.platform }}
+          path: |
+            packages/format-native/${{ matrix.platform }}/*torso_format_ffi.*
+            packages/format-native/${{ matrix.platform }}/LICENSE
+            packages/format-native/${{ matrix.platform }}/THIRD_PARTY_NOTICES.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: Android library
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          target: aarch64-linux-android,x86_64-linux-android
+
+      - run: cargo install cargo-ndk@4.1.2 --locked
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the library
+        working-directory: packages/format
+        run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" pnpm exec ubrn build jsi2 android --config ubrn.config.yaml --release
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: packages/format/android/src/main/jniLibs
+          if-no-files-found: error
+          retention-days: 7
+
+  ios:
+    name: iOS library
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          target: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build the library
+        working-directory: packages/format
+        run: pnpm exec ubrn build jsi2 ios --config ubrn.config.yaml --release
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios
+          path: packages/format/ios/torso_format_ffi.xcframework
+          if-no-files-found: error
+          retention-days: 7
+
+  # The tarballs that publish.yml gives npm: what's checked here is exactly what's published.
+  package:
+    name: Packages
+    needs: [rust, web, node, android, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: packages
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android
+          path: packages/format/android/src/main/jniLibs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios
+          path: packages/format/ios/torso_format_ffi.xcframework
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: node-*
+          path: node
+
+      # pnpm, not npm, so that the workspace's versions are filled in.
+      - name: Pack
+        run: |
+          for artifact in node/node-*; do
+            cp "$artifact"/* "packages/format-native/${artifact#node/node-}/"
+          done
+          mkdir "$RUNNER_TEMP/pack"
+          for package in packages/format-native/* packages/intl-data packages/format packages/intl; do
+            (cd "$package" && pnpm pack --pack-destination "$RUNNER_TEMP/pack")
+          done
+          ls -l "$RUNNER_TEMP/pack"
+
+      - name: Every platform's build is in them
+        run: |
+          cd "$RUNNER_TEMP/pack"
+          has() {
+            tar -tzf torso-"$1"-[0-9]*.tgz | grep -qxF "package/$2" ||
+              { echo "::error::$1 has no $2."; exit 1; }
+          }
+          has format dist/index.web.js
+          has format dist/index.node.js
+          has format dist/generated-web/torso_format_ffi.wasm
+          has format android/src/main/jniLibs/arm64-v8a/libtorso_format_ffi.so
+          has format android/src/main/jniLibs/x86_64/libtorso_format_ffi.so
+          has format ios/torso_format_ffi.xcframework/Info.plist
+          has intl dist/index.js
+          has intl dist/cli/main.js
+          has intl-data assets/torso-intl-data/torso-format.postcard
+          for platform in linux-x64-gnu linux-arm64-gnu; do
+            has "format-$platform" libtorso_format_ffi.so
+          done
+          for platform in darwin-arm64 darwin-x64; do
+            has "format-$platform" libtorso_format_ffi.dylib
+          done
+          has format-win32-x64-msvc torso_format_ffi.dll
+          for tarball in torso-format-*-*.tgz; do
+            tar -tzf "$tarball" | grep -qxF package/THIRD_PARTY_NOTICES.txt ||
+              { echo "::error::$tarball has no notices."; exit 1; }
+          done
+
+      # npm can't look up packages that aren't published yet, so the native one is named here too.
+      - name: They work in Node.js, with both engines
+        run: |
+          mkdir "$RUNNER_TEMP/node" && cd "$RUNNER_TEMP/node"
+          npm init --yes > /dev/null
+          pack="$RUNNER_TEMP/pack"
+          npm install --no-audit --no-fund "$pack"/torso-format-[0-9]*.tgz "$pack"/torso-intl-[0-9]*.tgz \
+            "$pack"/torso-intl-data-*.tgz "$pack"/torso-format-linux-x64-gnu-*.tgz
+          cat > check.mjs <<'EOF'
+          import { NumberFormat, backend, init } from "@torso/format";
+          import { formatMessage } from "@torso/intl";
+          await init();
+          const expect = (actual, expected) => {
+            if (actual !== expected) throw new Error(`Expected ${expected}, got ${actual}`);
+          };
+          expect(backend(), process.argv[2]);
+          expect(new NumberFormat("de").format("1234.5"), "1.234,5");
+          expect(formatMessage("{$n :integer} items", "en", { n: 1234 }).text, "1,234 items");
+          EOF
+          node check.mjs native
+          TORSO_FORMAT_WASM=1 node check.mjs wasm
+          npx torso-intl --version
+
+      - name: They build in a new Android app
+        run: |
+          cd "$RUNNER_TEMP"
+          npx --yes @react-native-community/cli@20.2.0 init CheckApp --version 0.88.1 \
+            --pm npm --skip-git-init --install-pods false
+          cd CheckApp
+          pack="$RUNNER_TEMP/pack"
+          npm install --no-audit --no-fund --omit=optional @ubjs/react-native@0.31.0-8 \
+            "$pack"/torso-format-[0-9]*.tgz "$pack"/torso-intl-data-*.tgz
+          cd android
+          ./gradlew --no-daemon :app:assembleDebug -PreactNativeArchitectures=x86_64
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,112 @@
+// Torso Format on Android: the `Format` TurboModule (Kotlin, and the JSI fast path in C++), and the
+// Rust core, `libtorso_format_ffi.so` per ABI in src/main/jniLibs (`pnpm build:android`), which
+// @ubjs/react-native's JSI player opens and the fast path links.
+
+buildscript {
+  // Evaluated before everything else, so getExtOrDefault isn't defined yet.
+  def kotlin_version = rootProject.ext.has("kotlinVersion") ? rootProject.ext.get("kotlinVersion") : "2.2.0"
+
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  dependencies {
+    classpath "com.android.tools.build:gradle:8.7.2"
+    // noinspection DifferentKotlinGradleVersion
+    classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+  }
+}
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+apply plugin: "com.facebook.react"
+
+// The app's root project sets these (React Native apps set the SDK, NDK and Kotlin versions).
+def getExtOrDefault(name, fallback) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+android {
+  namespace "dev.torso.format"
+  compileSdkVersion getExtOrDefault("compileSdkVersion", 37)
+  ndkVersion getExtOrDefault("ndkVersion", "27.1.12297006")
+
+  defaultConfig {
+    minSdkVersion getExtOrDefault("minSdkVersion", 29)
+    targetSdkVersion getExtOrDefault("targetSdkVersion", 37)
+    consumerProguardFiles "proguard-rules.pro"
+
+    externalNativeBuild {
+      cmake {
+        arguments "-DANDROID_STL=c++_shared"
+      }
+    }
+    // The ABIs the Rust core is built for (jsi2.androidTargets in ubrn.config.yaml), which the
+    // fast path links; narrowed by the app's `reactNativeArchitectures` (`--active-arch-only`,
+    // `-PreactNativeArchitectures=arm64-v8a`), so a one-ABI build needs the core for that ABI only.
+    ndk {
+      def built = ["arm64-v8a", "x86_64"]
+      def wanted = project.findProperty("reactNativeArchitectures")?.toString()?.split(",")?.collect { it.trim() }
+      def abis = wanted ? built.findAll { wanted.contains(it) } : built
+      abiFilters(*(abis ?: built))
+    }
+  }
+
+  externalNativeBuild {
+    cmake {
+      path "CMakeLists.txt"
+    }
+  }
+
+  buildFeatures {
+    prefab true
+  }
+
+  sourceSets {
+    main {
+      jniLibs.srcDirs = ["src/main/jniLibs"]
+      // The spec's generated code ships with the package (codegenConfig.includesGeneratedCode).
+      java.srcDirs += ["generated/java"]
+    }
+  }
+
+  buildTypes {
+    release {
+      minifyEnabled false
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  kotlinOptions {
+    jvmTarget = "17"
+  }
+}
+
+repositories {
+  mavenCentral()
+  google()
+}
+
+def kotlin_version = getExtOrDefault("kotlinVersion", "2.2.0")
+
+dependencies {
+  // Replaced by `com.facebook.react:react-android` at the app's React Native version by the
+  // React Native Gradle plugin.
+  //noinspection GradleDynamicVersion
+  implementation "com.facebook.react:react-native:+"
+  implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+  // The player runs the Rust core. A missing project here is the earliest sign that
+  // @ubjs/react-native is not a direct dependency of the app.
+  implementation project(":ubjs_react-native")
+}
+
+react {
+  jsRootDir = file("../src")
+  libraryName = "NativeTorsoFormatSpec"
+  codegenJavaPackageName = "dev.torso.format"
+}

@@ -1,0 +1,10 @@
+# Built from Rust by `pnpm ubrn:web`.
+src/generated-web/*.wasm
+# Built from Rust by `pnpm build:ios` (the xcframework Format.podspec vendors) and
+# `pnpm build:android` (the libraries the player opens and android/CMakeLists.txt links).
+ios/*.xcframework
+android/src/main/jniLibs/
+# Gradle and CMake output when an app builds this library.
+android/build/
+android/.cxx/
+android/.gradle/

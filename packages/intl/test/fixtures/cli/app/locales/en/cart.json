@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "locale": "en",
+  "ns": "cart",
+  "messages": {
+    "cart.items": {
+      "message": ".input {$count :integer}\n.match $count\none {{{$count} item}}\n* {{{$count} items}}",
+      "description": "Badge on the basket icon"
+    },
+    "cart.total": "Total: {$amount :number}",
+    "cart.checkout": "Checkout",
+    "cart.saved": ".input {$n :integer}\n.match $n\none {{Saved one}}\nfew {{Saved a few}}\n* {{Saved {$n}}}"
+  }
+}

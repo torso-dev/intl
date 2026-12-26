@@ -1,0 +1,29 @@
+{
+  "name": "@torso/format-darwin-x64",
+  "version": "0.2.0",
+  "description": "The @torso/format engine for Node.js on macOS (Intel)",
+  "homepage": "https://github.com/torso-dev/intl#readme",
+  "bugs": {
+    "url": "https://github.com/torso-dev/intl/issues"
+  },
+  "license": "MIT AND Unicode-3.0",
+  "author": "Rhimic Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/torso-dev/intl.git",
+    "directory": "packages/format-native/darwin-x64"
+  },
+  "files": [
+    "libtorso_format_ffi.dylib",
+    "THIRD_PARTY_NOTICES.txt"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

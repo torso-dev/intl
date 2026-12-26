@@ -1,0 +1,11 @@
+{
+  "extends": "@torso/tsconfig/library.json",
+  "compilerOptions": {
+    // Runs in browsers, Node and React Native: no platform types in `src`, except the CLI's.
+    "lib": ["ES2024"],
+    "types": [],
+    "jsx": "react-jsx"
+  },
+  "include": ["src", "tsdown.config.ts"],
+  "exclude": ["src/cli"]
+}

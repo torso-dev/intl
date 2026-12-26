@@ -1,0 +1,15 @@
+{
+  "name": "torso-intl-workspace",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter @torso/format ubrn:web && pnpm --filter @torso/format build:node && pnpm -r build",
+    "test": "cargo test && pnpm -r test",
+    "check": "pnpm -r fmt:check && pnpm -r lint && pnpm -r typecheck"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

@@ -1,0 +1,190 @@
+{
+  "name": "@torso/format",
+  "version": "0.2.0",
+  "description": "Intl formatting that gives the same result in every browser, Node.js and React Native",
+  "keywords": [
+    "cldr",
+    "collator",
+    "currency",
+    "date-format",
+    "datetimeformat",
+    "i18n",
+    "icu",
+    "icu4x",
+    "intl",
+    "messageformat",
+    "number-format",
+    "polyfill",
+    "react-native",
+    "rust",
+    "segmenter",
+    "timezone",
+    "wasm"
+  ],
+  "homepage": "https://github.com/torso-dev/intl/tree/main/packages/format#readme",
+  "bugs": {
+    "url": "https://github.com/torso-dev/intl/issues"
+  },
+  "license": "MIT",
+  "author": "Rhimic Ltd.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/torso-dev/intl.git",
+    "directory": "packages/format"
+  },
+  "files": [
+    "dist",
+    "src",
+    "cpp",
+    "android/build.gradle",
+    "android/CMakeLists.txt",
+    "android/cpp-adapter.cpp",
+    "android/proguard-rules.pro",
+    "android/generated",
+    "android/src/main",
+    "ios",
+    "*.podspec",
+    "react-native.config.cjs",
+    "THIRD_PARTY_NOTICES.txt",
+    "!src/**/*.wasm",
+    "!**/.DS_Store"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/index.web.js",
+    "./dist/index.node.js",
+    "./dist/generated-*/**",
+    "./src/index.web.ts",
+    "./src/index.node.ts",
+    "./src/index.native.ts",
+    "./src/native-entry.ts",
+    "./src/generated*/**"
+  ],
+  "main": "./dist/index.web.js",
+  "browser": "./dist/index.web.js",
+  "types": "./dist/index.web.d.ts",
+  "react-native": "./src/index.native.ts",
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./src/index.native.ts",
+        "default": "./src/index.native.ts"
+      },
+      "node": {
+        "types": "./dist/index.node.d.ts",
+        "default": "./dist/index.node.js"
+      },
+      "types": "./dist/index.web.d.ts",
+      "default": "./dist/index.web.js"
+    },
+    "./intl": {
+      "react-native": {
+        "types": "./src/intl.native.ts",
+        "default": "./src/intl.native.ts"
+      },
+      "node": {
+        "types": "./dist/intl.node.d.ts",
+        "default": "./dist/intl.node.js"
+      },
+      "types": "./dist/intl.web.d.ts",
+      "default": "./dist/intl.web.js"
+    },
+    "./wasm-api": {
+      "types": "./dist/index.web.d.ts",
+      "default": "./dist/index.web.js"
+    },
+    "./wasm-api/intl": {
+      "types": "./dist/intl.web.d.ts",
+      "default": "./dist/intl.web.js"
+    },
+    "./engine": {
+      "react-native": {
+        "types": "./src/engine.ts",
+        "default": "./src/engine.ts"
+      },
+      "types": "./dist/engine.d.ts",
+      "default": "./dist/engine.js"
+    },
+    "./wasm": "./dist/generated-web/torso_format_ffi.wasm",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown && node scripts/copy-assets.ts",
+    "build:node": "node scripts/build-node.ts",
+    "ubrn:node": "node scripts/ubrn-node.ts",
+    "ubrn:web": "ubrn build wasm2 --config ubrn.config.yaml --release && prettier --print-width 100 --log-level warn --write \"src/generated-web/*.ts\"",
+    "bindings": "node scripts/build-jsi.ts && node scripts/codegen.ts",
+    "build:ios": "ubrn build jsi2 ios --config ubrn.config.yaml --release",
+    "build:android": "ubrn build jsi2 android --config ubrn.config.yaml --release",
+    "codegen": "node scripts/codegen.ts",
+    "typecheck": "tsc -p . && tsc -p test",
+    "test": "node scripts/ensure-wasm.ts vitest run",
+    "bench": "node scripts/ensure-wasm.ts pnpm build && node scripts/bench.ts",
+    "ubrn:all": "node scripts/regenerate.ts",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --deny-warnings"
+  },
+  "dependencies": {
+    "@ubjs/core": "0.31.0-8",
+    "@ubjs/node": "0.31.0-8",
+    "@ubjs/wasm": "0.31.0-8"
+  },
+  "devDependencies": {
+    "@torso/intl-data": "workspace:*",
+    "@torso/oxfmt-config": "^0.1.0",
+    "@torso/oxlint-config": "^0.1.0",
+    "@torso/tsconfig": "^0.1.0",
+    "@types/node": "26.6.5",
+    "@ubjs/react-native": "0.31.0-8",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "prettier": "3.9.10",
+    "react-native": "0.88.1",
+    "tsdown": "0.23.2",
+    "typescript": "7.0.2",
+    "uniffi-bindgen-react-native": "0.31.0-8",
+    "vitest": "5.1.0"
+  },
+  "peerDependencies": {
+    "@torso/intl-data": "workspace:*",
+    "@ubjs/react-native": "0.31.0-8",
+    "react-native": ">=0.79"
+  },
+  "peerDependenciesMeta": {
+    "@ubjs/react-native": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  },
+  "optionalDependencies": {
+    "@torso/format-darwin-arm64": "workspace:*",
+    "@torso/format-darwin-x64": "workspace:*",
+    "@torso/format-linux-arm64-gnu": "workspace:*",
+    "@torso/format-linux-x64-gnu": "workspace:*",
+    "@torso/format-win32-x64-msvc": "workspace:*"
+  },
+  "codegenConfig": {
+    "name": "NativeTorsoFormatSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "outputDir": {
+      "ios": "ios/generated",
+      "android": "android/generated"
+    },
+    "android": {
+      "javaPackageName": "dev.torso.format"
+    },
+    "ios": {
+      "modulesProvider": {
+        "Format": "Format"
+      }
+    },
+    "includesGeneratedCode": true
+  }
+}

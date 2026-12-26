@@ -1,0 +1,35 @@
+# uniffi-bindgen-react-native: one Rust crate, two runtimes.
+#   jsi2  → src/generated     (React Native: Hermes, through the @ubjs/react-native JSI player)
+#   wasm2 → src/generated-web (browsers, Node)
+# The `Format` TurboModule (cpp/torso-format-fast.cpp, ios/, android/) is written by hand: it only
+# installs the JSI fast path for the hot calls. So scripts/build-jsi.ts keeps only the bindings
+# from ubrn's jsi2 output; the podspec, the Android library and the loader (src/native-entry.ts)
+# are hand-written too.
+rust:
+  directory: ../..
+  manifestPath: crates/torso-format-ffi/Cargo.toml
+
+jsi2:
+  ts: src/generated
+  androidTargets: [arm64-v8a, x86_64]
+  minIosVersion: "15.1"
+  bundleIdPrefix: dev.torso.format
+
+wasm2:
+  ts: src/generated-web
+  # The web build fetches the data pack separately instead of compiling it into the .wasm.
+  defaultFeatures: false
+  # Torso Intl shares this engine (and its data pack) rather than shipping a second ICU4X.
+  features:
+    - intl
+
+android:
+  directory: android
+  packageName: dev.torso.format
+  apiLevel: 29
+
+ios:
+  directory: ios
+  # ubrn's default is the device and this Mac's simulator only; ship both simulator slices (lipo'd
+  # into one) so the framework links on Intel and Apple-silicon Macs alike.
+  targets: [aarch64-apple-ios, aarch64-apple-ios-sim, x86_64-apple-ios]

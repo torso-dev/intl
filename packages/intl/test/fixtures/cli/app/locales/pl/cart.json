@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "locale": "pl",
+  "ns": "cart",
+  "messages": {
+    "cart.items": ".input {$count :integer}\n.match $count\none {{{$count} produkt}}\n* {{{$count} produktów}}",
+    "cart.total": "Razem: {$amount"
+  }
+}

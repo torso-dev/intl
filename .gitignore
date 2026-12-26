@@ -1,0 +1,15 @@
+node_modules/
+target/
+dist/
+
+# Built, not committed: the WebAssembly, the native libraries and the copied data file.
+packages/format/src/generated-web/*.wasm
+packages/format/android/src/main/jniLibs/
+packages/format/ios/*.xcframework/
+packages/format-native/*/*.so
+packages/format-native/*/*.dylib
+packages/format-native/*/*.dll
+packages/intl-data/assets/
+# Copied from packages/format when the library is built.
+packages/format-native/*/LICENSE
+packages/format-native/*/THIRD_PARTY_NOTICES.txt

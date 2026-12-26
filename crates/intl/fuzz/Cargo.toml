@@ -1,0 +1,22 @@
+[package]
+name = "torso-intl-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+# Its own workspace: cargo-fuzz needs nightly, and the main workspace is pinned to stable.
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4.10"
+torso-intl = { path = ".." }
+
+[[bin]]
+name = "message"
+path = "fuzz_targets/message.rs"
+test = false
+doc = false
+bench = false

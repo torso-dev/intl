@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -45,8 +46,10 @@ describe("torso-intl", () => {
 
   it("reports a missing or bad config without a stack trace", async () => {
     const c = capture();
-    expect(await run(["check", "--cwd", "/"], c.io)).toBe(1);
-    expect(c.err.at(-1)).toMatch(/^torso-intl: No torso-intl\.config\.json in \//);
+    const root = resolve("/"); // `D:\` or similar on Windows.
+    expect(await run(["check", "--cwd", root], c.io)).toBe(1);
+    expect(c.err.at(-1)).toContain(`torso-intl: No torso-intl.config.json in ${root} or above it`);
+    expect(c.err.at(-1)).not.toMatch(/\n\s+at /);
   });
 
   // Node runs `.ts` files directly from 22.18 (type stripping); older Nodes can't.

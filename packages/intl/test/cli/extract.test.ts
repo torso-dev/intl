@@ -1,3 +1,5 @@
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { extract } from "../../src/cli/extract.ts";
@@ -116,7 +118,7 @@ describe("config", () => {
     expect(sub.root).toBe(p.root);
     expect(() => inside(p, "../elsewhere.json")).toThrow(CliError);
     expect(() => inside(p, "/etc/passwd")).toThrow(/outside the project/);
-    expect(inside(p, "locales/x.json")).toBe(`${p.root}/locales/x.json`);
+    expect(inside(p, "locales/x.json")).toBe(join(p.root, "locales", "x.json"));
   });
 
   it("maps IDs to namespaces", () => {
